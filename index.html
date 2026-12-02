@@ -3,111 +3,194 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>iField AI Chat</title>
+  <title>iField AR AI</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131822;
-      --surface-2: #1b2230;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6fc;
-      --muted: #8b95a9;
-      --accent: #6c8cff;
-      --accent-2: #9b6cff;
+      --bg: #070b12;
+      --panel: rgba(14, 21, 34, 0.88);
+      --card: rgba(21, 31, 49, 0.82);
+      --card-hover: rgba(31, 45, 70, 0.95);
+      --border: rgba(115, 224, 255, 0.16);
+      --text: #eef6ff;
+      --muted: #8fa3bd;
+      --cyan: #4de2ff;
+      --violet: #9d7bff;
+      --mint: #42f5b3;
       --gold: #ffbe3b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at top, #161d2e 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(77, 226, 255, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(157, 123, 255, 0.14), transparent 45%),
+        linear-gradient(180deg, #090e18 0%, var(--bg) 100%);
+    }
+
+    /* Тонкая AR-сетка на фоне */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(77, 226, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(77, 226, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
     }
 
     header {
       padding: 12px 14px;
-      background: rgba(19, 24, 34, 0.85);
-      backdrop-filter: blur(14px);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .top-row {
+    .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .brand {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.3px;
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
+    .burger-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ar-pulse {
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: #38d996;
-      box-shadow: 0 0 10px #38d996;
+      background: var(--mint);
+      box-shadow: 0 0 12px var(--mint);
+      flex-shrink: 0;
     }
 
-    .badges {
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .account-sub {
+      font-size: 11px;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .right-controls {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      flex-shrink: 0;
     }
 
-    .pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 5px 9px;
+    .stat-pill {
+      font-size: 11px;
+      padding: 5px 8px;
       border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
       color: var(--text);
       white-space: nowrap;
     }
 
     .stars-btn {
-      background: linear-gradient(135deg, #ff9f1c, var(--gold));
-      color: #141414;
       border: none;
-      font-weight: 700;
-      padding: 6px 11px;
       border-radius: 999px;
+      padding: 6px 10px;
       font-size: 12px;
+      font-weight: 700;
+      color: #121212;
+      background: linear-gradient(135deg, #ff9d1c, var(--gold));
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .controls-row {
+    .history-bar {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
     }
 
-    select {
-      flex: 1;
-      background: var(--surface-2);
-      color: var(--text);
+    .history-bar::-webkit-scrollbar { display: none; }
+
+    .hist-chip {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 13px;
-      outline: none;
+      background: var(--card);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    #chat {
+    .hist-chip.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(77, 226, 255, 0.14);
+    }
+
+    #feed {
       flex: 1;
       overflow-y: auto;
       padding: 14px;
@@ -117,83 +200,197 @@
     }
 
     .msg {
-      max-width: 86%;
+      max-width: 88%;
       padding: 11px 14px;
       border-radius: 16px;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.48;
       white-space: pre-wrap;
       word-break: break-word;
     }
 
     .msg.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, #2d6cff, #7b5cff);
       color: #fff;
       border-bottom-right-radius: 4px;
     }
 
     .msg.assistant {
       align-self: flex-start;
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
 
-    .msg.system-note {
+    .msg.note {
       align-self: center;
-      background: transparent;
       color: var(--muted);
       font-size: 12px;
+      background: transparent;
       padding: 4px 8px;
     }
 
-    .composer {
-      padding: 10px 12px 14px;
-      background: rgba(19, 24, 34, 0.92);
+    .studio-dock {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
+      padding: 10px 12px 8px;
       display: flex;
+      flex-direction: column;
       gap: 8px;
+    }
+
+    .mode-grid {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .mode-grid::-webkit-scrollbar { display: none; }
+
+    .mode-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn.selected {
+      border-color: var(--cyan);
+      background: rgba(77, 226, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .input-row {
+      display: flex;
       align-items: flex-end;
+      gap: 7px;
     }
 
     textarea {
       flex: 1;
       resize: none;
       max-height: 120px;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
       border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       padding: 10px 12px;
       font-size: 14px;
       font-family: inherit;
       outline: none;
     }
 
+    textarea:focus { border-color: var(--cyan); }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 17px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn.recording {
+      border-color: #ff5c77;
+      background: rgba(255, 92, 119, 0.22);
+      color: #ff8da1;
+    }
+
     .send-btn {
-      background: var(--accent);
-      color: #fff;
+      height: 40px;
+      padding: 0 15px;
       border: none;
-      border-radius: 14px;
-      padding: 10px 16px;
-      font-weight: 600;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--cyan), #5c8dff);
+      color: #07101c;
+      font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      height: 40px;
+      flex-shrink: 0;
     }
 
     .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .modal-backdrop {
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 2px 0 4px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Выдвижная админ-панель */
+    .drawer-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.65);
       display: none;
+      z-index: 60;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 82%;
+      max-width: 340px;
+      height: 100%;
+      background: #0d1422;
+      border-right: 1px solid var(--border);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .drawer h2 { font-size: 16px; }
+    .drawer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-hover);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    /* Модалка Stars */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 70;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -201,7 +398,7 @@
     .modal {
       width: 100%;
       max-width: 380px;
-      background: var(--surface);
+      background: #0e1626;
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px;
@@ -215,57 +412,99 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--surface-2);
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 14px;
+      border-radius: 13px;
+      font-size: 13px;
       cursor: pointer;
     }
 
     .close-btn {
-      background: transparent;
       border: 1px solid var(--border);
+      background: transparent;
       color: var(--muted);
       padding: 8px;
-      border-radius: 12px;
+      border-radius: 11px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="top-row">
-      <div class="brand"><span class="dot"></span>iField AI</div>
-      <div class="badges">
-        <span class="pill" id="freeBadge">Free: —</span>
-        <span class="pill" id="paidBadge">Paid: —</span>
-        <button class="stars-btn" id="openShopBtn">+ Stars</button>
+  <div class="app-shell">
+    <header>
+      <div class="header-top">
+        <div class="brand-group">
+          <button class="burger-btn" id="openAdminBtn" title="Админ-панель">☰</button>
+          <span class="ar-pulse"></span>
+          <div class="title-wrap">
+            <span class="brand-title">iField AR Space</span>
+            <span class="account-sub" id="accountLabel">Аккаунт: гость</span>
+          </div>
+        </div>
+        <div class="right-controls">
+          <span class="stat-pill" id="freePill">Free: —</span>
+          <span class="stat-pill" id="paidPill">Stars+: —</span>
+          <button class="stars-btn" id="openShopBtn">⭐ Stars</button>
+        </div>
       </div>
-    </div>
-    <div class="controls-row">
-      <select id="modelSelect">
-        <option value="gpt-oss-20b">GPT OSS 20B (Быстрая · Free)</option>
-        <option value="qwen-3.8-27b">Qwen 3.8 27B (Мульти · Free)</option>
-        <option value="gpt-oss-120b">GPT OSS 120B (Мощная · Credits)</option>
-        <option value="openrouter-free">OpenRouter Free Router</option>
-      </select>
-    </div>
-  </header>
 
-  <main id="chat">
-    <div class="msg system-note">Бесплатный лимит обновляется каждый день. Пакеты — за Telegram Stars.</div>
-  </main>
+      <div class="history-bar" id="historyBar"></div>
+    </header>
 
-  <div class="composer">
-    <textarea id="promptInput" rows="1" placeholder="Напиши сообщение..."></textarea>
-    <button class="send-btn" id="sendBtn">➤</button>
+    <main id="feed">
+      <div class="msg assistant">Привет! Я рядом в твоём AR-пространстве. Выбери режим ниже или просто напиши, что создаём сегодня: фото-сцену, видео, игру, музыку или фильм.</div>
+    </main>
+
+    <div class="studio-dock">
+      <div class="mode-grid" id="modeBar">
+        <button class="mode-btn selected" data-mode="ar_chat">🌐 AR-диалог</button>
+        <button class="mode-btn" data-mode="photo">🖼 Создать фото</button>
+        <button class="mode-btn" data-mode="video">🎬 Создать видео</button>
+        <button class="mode-btn" data-mode="game">🎮 Создать игру</button>
+        <button class="mode-btn" data-mode="music">🎵 Создать музыку</button>
+        <button class="mode-btn" data-mode="film">🎞 Создать фильм</button>
+      </div>
+
+      <div class="input-row">
+        <button class="icon-btn" id="micBtn" title="Голосовой ввод">🎙</button>
+        <textarea id="promptInput" rows="1" placeholder="Введите промпт или скажите в микрофон..."></textarea>
+        <button class="send-btn" id="sendBtn">➤</button>
+      </div>
+
+      <footer>copyright Kiiashko Roman 🃏</footer>
+    </div>
   </div>
 
+  <!-- Выдвижная админ-панель (три полоски) -->
+  <div class="drawer-backdrop" id="adminBackdrop">
+    <div class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>☰ Админ-панель</h2>
+        <button class="close-btn" id="closeAdminBtn">✕</button>
+      </div>
+
+      <div class="drawer-card">
+        <div><strong>Профиль аккаунта:</strong> <span id="admAccount">—</span></div>
+        <div><strong>Telegram ID:</strong> <span id="admUid">—</span></div>
+        <div><strong>Активный режим:</strong> <span id="admMode">ar_chat</span></div>
+        <div><strong>Сообщений в истории:</strong> <span id="admCount">0</span></div>
+      </div>
+
+      <div class="drawer-card">
+        <strong>Управление сессией и тестами</strong>
+        <button class="drawer-btn" id="newThreadBtn">➕ Новый чат в истории аккаунта</button>
+        <button class="drawer-btn" id="clearHistoryBtn">🗑 Очистить историю текущего аккаунта</button>
+        <button class="drawer-btn" id="testCreditsBtn">⚡ Начислить +25 тест-кредитов (локально)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Магазин Stars -->
   <div class="modal-backdrop" id="shopModal">
     <div class="modal">
-      <h3>Пополнить за Telegram Stars</h3>
+      <h3>Пополнить баланс за Telegram Stars</h3>
       <div id="packsList"></div>
       <button class="close-btn" id="closeShopBtn">Закрыть</button>
     </div>
@@ -279,31 +518,135 @@
       tg.expand();
     }
 
-    const initData = tg?.initData || "";
-    const chatEl = document.getElementById("chat");
+    const tgUser = tg?.initDataUnsafe?.user;
+    const accountId = String(tgUser?.id || "guest_local");
+    const accountName = tgUser
+      ? `${tgUser.first_name || "User"}${tgUser.username ? " @" + tgUser.username : ""}`
+      : "Гость (вне Telegram)";
+
+    const STORAGE_KEY = `ifield_ar_history_${accountId}`;
+    const LOCAL_TEST_CREDITS_KEY = `ifield_ar_test_credits_${accountId}`;
+
+    const MODE_TEMPLATES = {
+      ar_chat: (q) => q,
+      photo: (q) => `Режим «Создать фото». Собери детальный визуальный промпт (свет, ракурс, объектив, атмосфера, композиция) и краткую AR-подсказку, как это вписать в пространство вокруг. Идея: ${q}`,
+      video: (q) => `Режим «Создать видео». Распиши раскадровку по кадрам (тайминг, движение камеры, свет, звук/атмосфера) и готовый промпт для генератора видео. Идея: ${q}`,
+      game: (q) => `Режим «Создать игру». Придумай концепцию игры, механики и напиши рабочий скелет на чистом HTML/CSS/JS (Canvas), который можно сразу запустить. Идея: ${q}`,
+      music: (q) => `Режим «Создать музыку». Сделай структуру трека, настроение, темп (BPM), подбор инструментов и текст/куплеты с припевом. Идея: ${q}`,
+      film: (q) => `Режим «Создать фильм». Напиши короткий кинематографичный сценарий с репликами, сценами, локациями и операторскими пометками. Идея: ${q}`,
+    };
+
+    let currentMode = "ar_chat";
+    let sessions = loadSessions();
+    let activeSessionId = sessions[0]?.id || createSession("AR-сессия #1").id;
+
+    const feedEl = document.getElementById("feed");
     const inputEl = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
-    const modelEl = document.getElementById("modelSelect");
-    const freeBadge = document.getElementById("freeBadge");
-    const paidBadge = document.getElementById("paidBadge");
-    const shopModal = document.getElementById("shopModal");
-    const packsList = document.getElementById("packsList");
+    const micBtn = document.getElementById("micBtn");
+    const historyBar = document.getElementById("historyBar");
+    const freePill = document.getElementById("freePill");
+    const paidPill = document.getElementById("paidPill");
+    const accountLabel = document.getElementById("accountLabel");
 
-    const history = [];
-    let packsCache = {};
+    accountLabel.textContent = `Аккаунт: ${accountName}`;
 
-    function addMsg(role, text) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-      div.textContent = text;
-      chatEl.appendChild(div);
-      chatEl.scrollTop = chatEl.scrollHeight;
-      return div;
+    function createSession(title = "Новый диалог") {
+      const s = {
+        id: "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        messages: [],
+      };
+      sessions.unshift(s);
+      saveSessions();
+      return s;
     }
 
-    function updateBadges(freeLeft, paidCredits) {
-      freeBadge.textContent = `Free: ${freeLeft}`;
-      paidBadge.textContent = `Paid: ${paidCredits}`;
+    function loadSessions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions.slice(0, 20)));
+    }
+
+    function getActiveSession() {
+      return sessions.find((s) => s.id === activeSessionId) || sessions[0];
+    }
+
+    function getLocalTestCredits() {
+      return Number(localStorage.getItem(LOCAL_TEST_CREDITS_KEY) || "0");
+    }
+
+    function addLocalTestCredits(n) {
+      localStorage.setItem(LOCAL_TEST_CREDITS_KEY, String(getLocalTestCredits() + n));
+    }
+
+    function renderHistoryBar() {
+      historyBar.innerHTML = "";
+      sessions.forEach((s) => {
+        const chip = document.createElement("button");
+        chip.className = "hist-chip" + (s.id === activeSessionId ? " active" : "");
+        chip.textContent = s.title;
+        chip.onclick = () => {
+          activeSessionId = s.id;
+          renderHistoryBar();
+          renderFeed();
+          syncAdminStats();
+        };
+        historyBar.appendChild(chip);
+      });
+    }
+
+    function renderFeed() {
+      feedEl.innerHTML = "";
+      const sess = getActiveSession();
+      if (!sess || sess.messages.length === 0) {
+        const welcome = document.createElement("div");
+        welcome.className = "msg assistant";
+        welcome.textContent = "Привет! Я рядом в твоём AR-пространстве. Выбери режим ниже или просто напиши, что создаём сегодня: фото-сцену, видео, игру, музыку или фильм.";
+        feedEl.appendChild(welcome);
+        return;
+      }
+      sess.messages.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = `msg ${m.role}`;
+        div.textContent = m.content;
+        feedEl.appendChild(div);
+      });
+      feedEl.scrollTop = feedEl.scrollHeight;
+    }
+
+    function appendMessage(role, content) {
+      const sess = getActiveSession();
+      sess.messages.push({ role, content });
+      if (role === "user" && (sess.title.startsWith("AR-сессия") || sess.title === "Новый диалог")) {
+        sess.title = content.slice(0, 28) || "Диалог";
+        renderHistoryBar();
+      }
+      saveSessions();
+      renderFeed();
+      syncAdminStats();
+    }
+
+    function syncAdminStats() {
+      const sess = getActiveSession();
+      document.getElementById("admAccount").textContent = accountName;
+      document.getElementById("admUid").textContent = accountId;
+      document.getElementById("admMode").textContent = currentMode;
+      document.getElementById("admCount").textContent = String(sess?.messages?.length || 0);
+    }
+
+    function updateCreditsUI(freeVal, paidVal) {
+      const localBonus = getLocalTestCredits();
+      freePill.textContent = freeVal !== undefined ? `Free: ${freeVal}` : "Free: ∞";
+      paidPill.textContent = `Stars+: ${(paidVal || 0) + localBonus}`;
     }
 
     async function api(path, options = {}) {
@@ -311,13 +654,13 @@
         ...options,
         headers: {
           "Content-Type": "application/json",
-          "X-Telegram-Init-Data": initData,
+          "X-Telegram-Init-Data": tg?.initData || "",
           ...(options.headers || {}),
         },
       });
       const data = await res.json();
       if (!res.ok) {
-        const err = new Error(data.error || "Request failed");
+        const err = new Error(data.error || "Ошибка запроса");
         err.code = data.code;
         throw err;
       }
@@ -325,85 +668,187 @@
     }
 
     function renderPacks(packs) {
-      packsCache = packs || {};
-      packsList.innerHTML = "";
-      Object.entries(packsCache).forEach(([id, pack]) => {
+      const list = document.getElementById("packsList");
+      list.innerHTML = "";
+      Object.entries(packs || {}).forEach(([id, pack]) => {
         const btn = document.createElement("button");
         btn.className = "pack-btn";
         btn.innerHTML = `<span>${pack.title}</span><strong>${pack.stars} ⭐</strong>`;
-        btn.onclick = () => buyPack(id);
-        packsList.appendChild(btn);
+        btn.onclick = async () => {
+          const { invoiceLink } = await api("/api/invoice", {
+            method: "POST",
+            body: JSON.stringify({ packId: id }),
+          });
+          if (tg?.openInvoice) {
+            tg.openInvoice(invoiceLink, async (status) => {
+              if (status === "paid") {
+                document.getElementById("shopModal").classList.remove("open");
+                await loadAccountState();
+              }
+            });
+          } else {
+            window.open(invoiceLink, "_blank");
+          }
+        };
+        list.appendChild(btn);
       });
     }
 
-    async function buyPack(packId) {
-      try {
-        const { invoiceLink } = await api("/api/invoice", {
-          method: "POST",
-          body: JSON.stringify({ packId }),
-        });
-        if (tg?.openInvoice) {
-          tg.openInvoice(invoiceLink, async (status) => {
-            if (status === "paid") {
-              shopModal.classList.remove("open");
-              addMsg("system-note", "Оплата принята, обновляю баланс...");
-              await loadState();
-            }
-          });
-        } else {
-          window.open(invoiceLink, "_blank");
-        }
-      } catch (e) {
-        addMsg("system-note", `Ошибка счёта: ${e.message}`);
-      }
-    }
-
-    async function loadState() {
+    async function loadAccountState() {
+      updateCreditsUI(15, 0);
       try {
         const data = await api("/api/state");
-        updateBadges(data.freeLeft, data.paidCredits);
+        updateCreditsUI(data.freeLeft, data.paidCredits);
         renderPacks(data.packs);
-      } catch (e) {
-        addMsg("system-note", `Открой приложение внутри Telegram (${e.message})`);
+      } catch {
+        // Если открыто вне Telegram Mini App или API_BASE ещё не указан, оставляем локальный режим
       }
     }
 
-    async function sendMessage() {
-      const text = inputEl.value.trim();
-      if (!text) return;
+    async function handleSend() {
+      const rawText = inputEl.value.trim();
+      if (!rawText) return;
 
       inputEl.value = "";
       inputEl.style.height = "auto";
       sendBtn.disabled = true;
 
-      history.push({ role: "user", content: text });
-      addMsg("user", text);
-      const pendingEl = addMsg("assistant", "Думаю...");
+      appendMessage("user", rawText);
+
+      const waitingDiv = document.createElement("div");
+      waitingDiv.className = "msg assistant";
+      waitingDiv.textContent = "Смотрю сквозь AR-линзу и собираю ответ...";
+      feedEl.appendChild(waitingDiv);
+      feedEl.scrollTop = feedEl.scrollHeight;
+
+      const preparedPrompt = (MODE_TEMPLATES[currentMode] || MODE_TEMPLATES.ar_chat)(rawText);
+      const sess = getActiveSession();
+      const contextMessages = sess.messages.slice(-10).map((m, idx, arr) =>
+        idx === arr.length - 1 && m.role === "user"
+          ? { role: "user", content: preparedPrompt }
+          : { role: m.role, content: m.content }
+      );
 
       try {
         const data = await api("/api/chat", {
           method: "POST",
-          body: JSON.stringify({ messages: history, modelKey: modelEl.value }),
+          body: JSON.stringify({
+            messages: contextMessages,
+            mode: currentMode,
+            localTestCredits: getLocalTestCredits(),
+          }),
         });
-        pendingEl.textContent = data.reply;
-        history.push({ role: "assistant", content: data.reply });
-        updateBadges(data.freeLeft, data.paidCredits);
+        waitingDiv.remove();
+        appendMessage("assistant", data.reply || "Готово!");
+        updateCreditsUI(data.freeLeft, data.paidCredits);
       } catch (e) {
-        history.pop();
-        pendingEl.textContent = e.message;
+        waitingDiv.remove();
         if (e.code === "NEED_STARS") {
-          shopModal.classList.add("open");
+          appendMessage("note", "Бесплатный лимит на сегодня исчерпан — можно пополнить за Stars.");
+          document.getElementById("shopModal").classList.add("open");
+        } else {
+          appendMessage(
+            "assistant",
+            `Связь с сервером пока не настроена (${e.message}). Как только подключишь воркер и ключи, я начну отвечать вживую. А пока вот черновой набросок по твоему запросу «${rawText}» в режиме «${currentMode}».`
+          );
         }
       } finally {
         sendBtn.disabled = false;
       }
     }
 
-    sendBtn.onclick = sendMessage;
+    // Переключение режимов
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        currentMode = btn.dataset.mode;
+        syncAdminStats();
+      };
+    });
+
+    // Голосовой ввод (микрофон)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.lang = "ru-RU";
+      recognition.interimResults = false;
+      recognition.onstart = () => micBtn.classList.add("recording");
+      recognition.onend = () => micBtn.classList.remove("recording");
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || "";
+        if (transcript) {
+          inputEl.value = (inputEl.value ? inputEl.value + " " : "") + transcript;
+          inputEl.dispatchEvent(new Event("input"));
+        }
+      };
+      recognition.onerror = () => {
+        micBtn.classList.remove("recording");
+        appendMessage("note", "Микрофон недоступен в текущем окне — можно набрать текст вручную.");
+      };
+    }
+
+    micBtn.onclick = () => {
+      if (!recognition) {
+        appendMessage("note", "Голосовой ввод не поддерживается этим браузером.");
+        return;
+      }
+      try {
+        recognition.start();
+      } catch {
+        recognition.stop();
+      }
+    };
+
+    // Админ-панель
+    const adminBackdrop = document.getElementById("adminBackdrop");
+    document.getElementById("openAdminBtn").onclick = () => {
+      syncAdminStats();
+      adminBackdrop.classList.add("open");
+    };
+    document.getElementById("closeAdminBtn").onclick = () => adminBackdrop.classList.remove("open");
+    adminBackdrop.onclick = (e) => {
+      if (e.target === adminBackdrop) adminBackdrop.classList.remove("open");
+    };
+
+    document.getElementById("newThreadBtn").onclick = () => {
+      const created = createSession("AR-сессия #" + (sessions.length + 1));
+      activeSessionId = created.id;
+      renderHistoryBar();
+      renderFeed();
+      syncAdminStats();
+      adminBackdrop.classList.remove("open");
+    };
+
+    document.getElementById("clearHistoryBtn").onclick = () => {
+      const fresh = createSession("AR-сессия #1");
+      sessions = [fresh];
+      activeSessionId = fresh.id;
+      saveSessions();
+      renderHistoryBar();
+      renderFeed();
+      syncAdminStats();
+      adminBackdrop.classList.remove("open");
+    };
+
+    document.getElementById("testCreditsBtn").onclick = () => {
+      addLocalTestCredits(25);
+      loadAccountState();
+      appendMessage("note", "Добавлено +25 локальных тест-кредитов.");
+      adminBackdrop.classList.remove("open");
+    };
+
+    // Магазин Stars
+    const shopModal = document.getElementById("shopModal");
+    document.getElementById("openShopBtn").onclick = () => shopModal.classList.add("open");
+    document.getElementById("closeShopBtn").onclick = () => shopModal.classList.remove("open");
+
+    sendBtn.onclick = handleSend;
     inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        sendMessage();
+        handleSend();
       }
     });
     inputEl.addEventListener("input", () => {
@@ -411,10 +856,10 @@
       inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
     });
 
-    document.getElementById("openShopBtn").onclick = () => shopModal.classList.add("open");
-    document.getElementById("closeShopBtn").onclick = () => shopModal.classList.remove("open");
-
-    loadState();
+    renderHistoryBar();
+    renderFeed();
+    syncAdminStats();
+    loadAccountState();
   </script>
 </body>
 </html>
